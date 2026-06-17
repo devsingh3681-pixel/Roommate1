@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jublet — Find Your Perfect Roommate in Bengaluru</title>
+  <meta name="description" content="Jublet is India's roommate compatibility platform. Find compatible flatmates in Bengaluru based on lifestyle, budget, and area — not just rent. No broker fees." />
+  <meta name="keywords" content="roommate finder Bengaluru, flatmate app India, PG rooms Bengaluru, roommate compatibility, find flatmate Koramangala, HSR roommate" />
+  <meta property="og:title" content="Jublet — Find Your Perfect Roommate in Bengaluru" />
+  <meta property="og:description" content="India's roommate compatibility platform. Match on lifestyle, not just rent." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jublet.com" />
+  <meta property="og:image" content="og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="og-image.png" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Floating CTA */
+    .floating-cta { position: fixed; bottom: 2rem; right: 2rem; z-index: 90; opacity: 0; transform: translateY(20px) scale(0.95); transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1); pointer-events: none; }
+    .floating-cta.show { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+    .floating-cta a { display: flex; align-items: center; gap: 0.6rem; background: var(--yellow); color: var(--dark); font-weight: 700; padding: 0.85rem 1.5rem; border-radius: 999px; text-decoration: none; box-shadow: 0 8px 24px rgba(232,185,35,0.45); font-size: 0.95rem; transition: all 0.3s; }
+    .floating-cta a:hover { background: var(--yellow-dark); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(232,185,35,0.55); }
+    @media(max-width:480px){ .floating-cta { bottom: 1.25rem; right: 1.25rem; } .floating-cta a { font-size: 0.875rem; padding: 0.75rem 1.25rem; } }
+
+    /* Mobile nav fix */
+    @media(max-width:768px){ #navLinks { display: none; } }
+    #navLinks.nav-mobile-open { display: flex !important; flex-direction: column; position: absolute; top: 80px; left: 0; right: 0; background: rgba(255,255,255,0.97); backdrop-filter: blur(12px); padding: 1.5rem; gap: 1.25rem; border-bottom: 1px solid rgba(0,0,0,0.06); z-index: 99; }
+
+    /* Smooth section transitions */
+    section, .marquee-section { will-change: transform; }
+
+    /* Persona grid responsive */
+    .persona-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    @media(max-width:720px) { .persona-grid { grid-template-columns: 1fr; } }
+    .persona-card:hover { background: rgba(255,255,255,0.07) !important; transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+
+    /* Hero floating chips */
+    .hero-chips { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .hero-chip { position: absolute; display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(8px); border-radius: 999px; padding: 8px 16px; font-size: 0.8rem; color: rgba(255,255,255,0.7); font-weight: 500; animation: floatChip 8s ease-in-out infinite; white-space: nowrap; }
+    @keyframes floatChip { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+
+    /* Hero animated dots */
+    .hero-dots { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+    .hero-dot { position: absolute; border-radius: 50%; background: var(--yellow); opacity: 0; animation: dotPulse 4s ease-in-out infinite; }
+    @keyframes dotPulse { 0%{opacity:0;transform:scale(0)} 50%{opacity:0.3} 100%{opacity:0;transform:scale(2)} }
+
+    /* Neighbourhood strip */
+    .neighbourhood-strip { background: white; padding: 3rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .neighbourhood-chips { display: flex; flex-wrap: wrap; gap: 0.875rem; justify-content: center; }
+    .n-chip { display: flex; align-items: center; gap: 0.5rem; padding: 10px 20px; background: var(--bg-color); border: 1px solid var(--border); border-radius: 999px; font-size: 0.875rem; font-weight: 500; color: var(--dark); transition: all 0.25s; cursor: default; }
+    .n-chip:hover { background: var(--yellow-light); border-color: rgba(232,185,35,0.4); color: var(--dark); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(232,185,35,0.2); }
+    .n-chip-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); flex-shrink: 0; }
+
+    /* Back to top */
+    .back-to-top { position: fixed; bottom: 2rem; left: 2rem; z-index: 90; width: 44px; height: 44px; background: white; border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; transform: translateY(10px); transition: all 0.3s; box-shadow: var(--shadow-md); }
+    .back-to-top.show { opacity: 1; transform: translateY(0); }
+    .back-to-top:hover { background: var(--yellow); border-color: var(--yellow); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(232,185,35,0.3); }
+    .back-to-top svg { width: 18px; height: 18px; stroke: var(--dark); }
+    /* Hamburger Menu */
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 8px; border: none; background: transparent; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--dark); border-radius: 2px; transition: all 0.3s; }
+    @media (max-width: 768px) { .hamburger { display: flex; } }
+
+    /* Marquee */
+    .marquee-section { background: var(--yellow); padding: 18px 0; overflow: hidden; }
+    .marquee-track { display: flex; gap: 2.5rem; animation: marquee 25s linear infinite; width: max-content; }
+    .marquee-section:hover .marquee-track { animation-play-state: paused; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .marquee-item { display: flex; align-items: center; gap: 0.75rem; font-weight: 600; color: var(--dark); white-space: nowrap; font-size: 0.9rem; }
+    .marquee-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    /* Pill badge */
+    .pill { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--yellow-light); color: var(--yellow-dark); border: 1px solid rgba(232, 185, 35, 0.3); border-radius: 999px; padding: 6px 14px; font-size: 0.8rem; font-weight: 600; margin-bottom: 1.25rem; }
+    .pill-dot { width: 7px; height: 7px; background: var(--yellow); border-radius: 50%; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.4);opacity:0.6} }
+
+    /* Steps Section */
+    .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; position: relative; }
+    .steps-grid::before { content: ''; position: absolute; top: 30px; left: calc(12.5% + 15px); right: calc(12.5% + 15px); height: 2px; background: linear-gradient(90deg, var(--yellow), var(--yellow-dark)); z-index: 0; border-radius: 2px; }
+    @media(max-width:900px) { .steps-grid { grid-template-columns: repeat(2, 1fr); } .steps-grid::before { display: none; } }
+    @media(max-width:580px) { .steps-grid { grid-template-columns: 1fr; } }
+    .step-card { background: white; border-radius: 24px; padding: 2rem 1.5rem; text-align: center; border: 1px solid var(--border); position: relative; z-index: 1; transition: all 0.3s; }
+    .step-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-md); border-color: rgba(232,185,35,0.3); }
+    .step-num { width: 56px; height: 56px; background: var(--dark); color: var(--yellow); border-radius: 50%; font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; }
+    .step-card h4 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .step-card p { font-size: 0.9rem; }
+
+    /* Stat bar */
+    .stat-bar { background: white; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 2.5rem 0; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+    .stat-item { text-align: center; padding: 0 2rem; }
+    .stat-item + .stat-item { border-left: 1px solid var(--border); }
+    .stat-num { font-size: 2.5rem; font-weight: 800; color: var(--dark); }
+    .stat-label { color: var(--grey); font-size: 0.95rem; }
+    @media(max-width:600px) { .stats-grid { grid-template-columns: 1fr; gap: 1.5rem; } .stat-item+.stat-item { border-left: none; border-top: 1px solid var(--border); padding-top: 1.5rem; } }
+
+    /* Download CTA */
+    .download-section { background: var(--dark-alt); padding: 100px 0; text-align: center; position: relative; overflow: hidden; }
+    .download-section::before { content:''; position:absolute; top:0;left:0;right:0;bottom:0; background: radial-gradient(ellipse at 50% 50%, rgba(232,185,35,0.12), transparent 70%); }
+    .download-section .container { position: relative; z-index: 1; }
+    .download-section h2 { color: white; margin-bottom: 1rem; }
+    .download-section p { color: #A0A0A0; margin-bottom: 2.5rem; }
+    .store-badges { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .app-badge { display: inline-flex; align-items: center; gap: 0.75rem; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); color: white; text-decoration: none; padding: 0.9rem 1.75rem; border-radius: 14px; transition: all 0.3s; font-size: 0.95rem; font-weight: 600; }
+    .app-badge svg { width: 24px; height: 24px; flex-shrink: 0; }
+    .app-badge:hover { background: rgba(255,255,255,0.12); transform: translateY(-2px); border-color: rgba(232,185,35,0.4); }
+    .app-badge .sub { display: block; font-size: 0.65rem; font-weight: 400; opacity: 0.7; }
+    .app-badge .main { font-size: 1rem; font-weight: 700; }
+
+    /* Testimonials */
+    .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .testimonial-card { background: white; border-radius: 20px; padding: 2rem; border: 1px solid var(--border); transition: all 0.3s; }
+    .testimonial-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .stars { color: var(--yellow); font-size: 1.2rem; margin-bottom: 1rem; letter-spacing: 2px; }
+    .testimonial-text { color: var(--grey); font-size: 0.95rem; margin-bottom: 1.5rem; font-style: italic; }
+    .testimonial-author { display: flex; align-items: center; gap: 0.75rem; }
+    .author-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--yellow-light); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--yellow-dark); font-size: 1.1rem; }
+    .author-name { font-weight: 600; font-size: 0.95rem; }
+    .author-loc { color: var(--grey); font-size: 0.8rem; }
+
+    /* Lifestyle chips */
+    .lifestyle-chips { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0; }
+    .lc { display: inline-flex; align-items: center; gap: 0.5rem; padding: 8px 16px; border-radius: 999px; font-size: 0.875rem; font-weight: 500; }
+    .lc-green { background: #E6FAF0; color: #0E7A3A; }
+    .lc-blue { background: #EBF3FE; color: #1D6DDE; }
+    .lc-purple { background: #F2EDFC; color: #7C3AED; }
+    .lc-yellow { background: var(--yellow-light); color: var(--yellow-dark); }
+    .lc-red { background: #FEF2F2; color: #B91C1C; }
+
+    /* QR Box */
+    .qr-box { display: inline-flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 1.5rem; background: white; border-radius: 20px; box-shadow: var(--shadow-md); }
+    .qr-placeholder { width: 120px; height: 120px; border: 2px dashed var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: var(--grey); }
+    .qr-box small { color: var(--grey); font-size: 0.8rem; }
+
+    /* Property Badges */
+    .prop-badge { padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: white; display: inline-flex; align-items: center; }
+    .prop-pg { background: #5856D6; }
+    .prop-flat { background: #007AFF; }
+    .prop-shared { background: #34C759; }
+    .prop-replace { background: #FF9500; }
+
+    /* Match bar */
+    .match-bar-container { margin: 10px 0; }
+    .match-bar-label { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 5px; font-weight: 500; }
+    .match-bar-track { background: #F0F0F0; border-radius: 999px; height: 8px; }
+    .match-bar-fill { height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--yellow), #34C759); }
+
+    /* Avatar placeholder helper */
+    .avatar-placeholder { background: linear-gradient(135deg, #E8B923 0%, #C99B0A 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; font-size: 1.25rem; }
+    .avatar-round { border-radius: 50%; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="#" class="logo">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="10" fill="#E8B923"/><text x="50%" y="55%" font-size="18" font-weight="800" fill="#1E1E1E" text-anchor="middle" dominant-baseline="middle" font-family="Inter,sans-serif">J</text></svg>
+        Jublet
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="#who-its-for">For You</a>
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it Works</a>
+        <a href="#testimonials">Reviews</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://play.google.com/store/apps/details?id=com.jublet.app" target="_blank" class="btn btn-primary" style="padding: 0.6rem 1.25rem; font-size: 0.9rem;">Download App</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <!-- Floating lifestyle chips decoration -->
+    <div class="hero-chips">
+      <div class="hero-chip" style="top:18%;left:5%;animation-delay:0s">🚭 Non-Smoker</div>
+      <div class="hero-chip" style="top:30%;left:2%;animation-delay:1.5s">🌙 Night Owl</div>
+      <div class="hero-chip" style="top:60%;left:3%;animation-delay:3s">🐾 Pet-Friendly</div>
+      <div class="hero-chip" style="top:75%;left:6%;animation-delay:0.8s">🧹 Clean Space</div>
+      <div class="hero-chip" style="top:15%;right:4%;animation-delay:2s">💰 Budget Match</div>
+      <div class="hero-chip" style="top:35%;right:2%;animation-delay:0.5s">🥦 Vegetarian</div>
+      <div class="hero-chip" style="top:58%;right:3%;animation-delay:2.5s">✨ Early Bird</div>
+      <div class="hero-chip" style="top:72%;right:5%;animation-delay:1s">🎵 Music Lover</div>
+    </div>
+    <!-- Animated pulse dots -->
+    <div class="hero-dots">
+      <div class="hero-dot" style="width:6px;height:6px;top:20%;left:20%;animation-delay:0s"></div>
+      <div class="hero-dot" style="width:8px;height:8px;top:70%;left:15%;animation-delay:1.2s"></div>
+      <div class="hero-dot" style="width:5px;height:5px;top:40%;right:18%;animation-delay:2.4s"></div>
+      <div class="hero-dot" style="width:7px;height:7px;top:80%;right:22%;animation-delay:0.6s"></div>
+      <div class="hero-dot" style="width:4px;height:4px;top:50%;left:50%;animation-delay:1.8s"></div>
+    </div>
+    <div class="container">
+      <div class="pill animate-on-scroll">
+        <span class="pill-dot"></span>
+        Bengaluru's Roommate App
+      </div>
+      <h1 class="animate-on-scroll delay-1">
+        Find your <span class="text-yellow">perfect roommate</span><br/>in Bengaluru
+      </h1>
+      <p class="animate-on-scroll delay-2">
+        Stop scrolling WhatsApp groups. Jublet matches you with compatible flatmates based on lifestyle, budget, and area — not just rent.
+      </p>
+      <div class="badges animate-on-scroll delay-3">
+        <a href="https://play.google.com/store/apps/details?id=com.jublet.app" target="_blank" class="app-badge">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.76c.3.17.65.2.98.1l13.92-7.96-2.98-2.98-11.92 10.84zm16.62-9.52L16.86 12l2.94-2.24L22.5 12l-2.7 2.24zM2.06 1.24C1.72 1.5 1.5 1.92 1.5 2.44v19.12c0 .52.22.94.56 1.2l.12.1 10.7-10.7v-.24L2.18 1.14l-.12.1zm12.02 9.54L3.18.24C2.86.14 2.5.17 2.2.34l10.7 10.7 1.18-1.28.01.02z"/></svg>
+          <span><span class="sub">GET IT ON</span><span class="main">Google Play</span></span>
+        </a>
+        <a href="#download" class="app-badge">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98l-.09.06c-.22.14-2.16 1.26-2.14 3.76.03 2.99 2.62 3.99 2.65 4l-.06.17c-.32.94-.52 1.45-.7 2.12zm-5.19-17.5c-.72.88-1.9 1.56-3.03 1.47-.15-1.15.42-2.35 1.1-3.1C12.32.44 13.55-.22 14.56-.09c.13 1.18-.34 2.35-1.04 3.09z"/></svg>
+          <span><span class="sub">Download on the</span><span class="main">App Store</span></span>
+        </a>
+      </div>
+
+      <!-- Phone Mockups (CSS-drawn) -->
+      <div class="hero-mockups animate-on-scroll delay-3">
+        <!-- Left Phone: Profile Discovery -->
+        <div class="phone-wrapper left">
+          <div class="phone-screen">
+            <div class="ui-header">
+              <span class="ui-header-title">Discover</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <div class="ui-search-bar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              Koramangala, HSR…
+            </div>
+            <div class="ui-filters">
+              <span class="ui-chip active">All</span>
+              <span class="ui-chip">Seeker</span>
+              <span class="ui-chip">Host</span>
+              <span class="ui-chip">PG</span>
+            </div>
+            <div class="ui-cards">
+              <div class="ui-card">
+                <div class="ui-card-avatar avatar-placeholder" style="width:60px;height:60px;font-size:1.2rem;border-radius:12px">R</div>
+                <div class="ui-card-info">
+                  <h4>Rahul S.</h4>
+                  <p>Software Eng. · HSR Layout</p>
+                  <div class="ui-card-badges">
+                    <span class="ui-badge open">● Open Now</span>
+                    <span class="ui-badge">Non-Smoker</span>
+                  </div>
+                </div>
+              </div>
+              <div class="ui-card">
+                <div class="ui-card-avatar avatar-placeholder" style="width:60px;height:60px;font-size:1.2rem;border-radius:12px;background:linear-gradient(135deg,#7C3AED,#5B21B6)">P</div>
+                <div class="ui-card-info">
+                  <h4>Priya M.</h4>
+                  <p>Designer · Koramangala</p>
+                  <div class="ui-card-badges">
+                    <span class="ui-badge">Pet-Friendly</span>
+                    <span class="ui-badge">Veg</span>
+                  </div>
+                </div>
+              </div>
+              <div class="ui-card">
+                <div class="ui-card-avatar avatar-placeholder" style="width:60px;height:60px;font-size:1.2rem;border-radius:12px;background:linear-gradient(135deg,#0EA5E9,#0369A1)">A</div>
+                <div class="ui-card-info">
+                  <h4>Amit K.</h4>
+                  <p>MBA Student · Indiranagar</p>
+                  <div class="ui-card-badges">
+                    <span class="ui-badge open">● Open Now</span>
+                    <span class="ui-badge">Early Bird</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Phone: Match Screen -->
+        <div class="phone-wrapper center">
+          <div class="phone-screen">
+            <div class="ui-match-bg">
+              <div class="ui-match-title">🎉 It's a Match!</div>
+              <div class="ui-match-avatars">
+                <div class="avatar-wrapper"><div style="width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#E8B923,#C99B0A);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;color:white">Y</div></div>
+                <div class="avatar-wrapper second"><div style="width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#5B21B6);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;color:white">P</div></div>
+              </div>
+              <div class="ui-match-score">87%</div>
+              <div class="ui-match-text">Compatibility Score</div>
+              <div style="width:100%;text-align:left;margin-bottom:20px">
+                <div class="match-bar-container">
+                  <div class="match-bar-label"><span style="color:#ccc">Lifestyle</span><span style="color:#34C759">Match</span></div>
+                  <div class="match-bar-track"><div class="match-bar-fill" style="width:90%"></div></div>
+                </div>
+                <div class="match-bar-container">
+                  <div class="match-bar-label"><span style="color:#ccc">Budget</span><span style="color:#34C759">Match</span></div>
+                  <div class="match-bar-track"><div class="match-bar-fill" style="width:80%"></div></div>
+                </div>
+                <div class="match-bar-container">
+                  <div class="match-bar-label"><span style="color:#ccc">Schedule</span><span style="color:#E8B923">Partial</span></div>
+                  <div class="match-bar-track"><div class="match-bar-fill" style="width:70%;background:linear-gradient(90deg,#E8B923,#C99B0A)"></div></div>
+                </div>
+              </div>
+              <div class="ui-btn-chat">💬 Start Chatting</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Phone: Chat Screen -->
+        <div class="phone-wrapper right">
+          <div class="phone-screen">
+            <div class="ui-chat-header">
+              <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#5B21B6);display:flex;align-items:center;justify-content:center;color:white;font-weight:700">P</div>
+              <div>
+                <h4>Priya M.</h4>
+                <p style="color:var(--success);font-size:0.75rem">● Active now</p>
+              </div>
+            </div>
+            <div class="ui-chat-area">
+              <div class="ui-msg received">Hey! I saw we matched 🎉</div>
+              <div class="ui-msg sent">Hi Priya! Yes, 87% compatibility! 😄</div>
+              <div class="ui-msg received">I'm looking to move to HSR by end of month. You?</div>
+              <div class="ui-msg sent">Same! I'm flexible on timing. Are you okay with a dog?</div>
+              <div class="ui-msg received">Love dogs! I have one too 🐶</div>
+            </div>
+            <div class="ui-chat-input">
+              <input type="text" placeholder="Type a message…" readonly />
+              <button>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE BAR -->
+  <div class="marquee-section">
+    <div class="marquee-track" id="marqueeTrack">
+      <!-- Items duplicated in JS for infinite scroll -->
+      <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Phone-Verified Profiles</div>
+      <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Mutual Interest Match-to-Chat</div>
+      <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Zero Broker Fees</div>
+      <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Lifestyle Compatibility</div>
+      <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Bengaluru Neighbourhoods</div>
+      <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Real-time In-App Chat</div>
+      <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> PG · Flat · Shared · Replacement</div>
+      <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Phone-Verified Profiles</div>
+      <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Mutual Interest Match-to-Chat</div>
+      <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Zero Broker Fees</div>
+      <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Lifestyle Compatibility</div>
+      <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Bengaluru Neighbourhoods</div>
+      <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Real-time In-App Chat</div>
+      <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> PG · Flat · Shared · Replacement</div>
+    </div>
+  </div>
+
+  <!-- NEIGHBOURHOOD STRIP -->
+  <div class="neighbourhood-strip animate-on-scroll">
+    <div class="container">
+      <p style="text-align:center;font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--grey);margin-bottom:1.5rem">Available in these Bengaluru neighbourhoods</p>
+      <div class="neighbourhood-chips">
+        <div class="n-chip"><span class="n-chip-dot"></span>Koramangala</div>
+        <div class="n-chip"><span class="n-chip-dot"></span>HSR Layout</div>
+        <div class="n-chip"><span class="n-chip-dot"></span>Indiranagar</div>
+        <div class="n-chip"><span class="n-chip-dot"></span>Whitefield</div>
+        <div class="n-chip"><span class="n-chip-dot"></span>Electronic City</div>
+        <div class="n-chip"><span class="n-chip-dot"></span>BTM Layout</div>
+        <div class="n-chip"><span class="n-chip-dot"></span>Jayanagar</div>
+        <div class="n-chip"><span class="n-chip-dot"></span>Marathahalli</div>
+        <div class="n-chip"><span class="n-chip-dot"></span>Bellandur</div>
+        <div class="n-chip"><span class="n-chip-dot"></span>Sarjapur Road</div>
+        <div class="n-chip"><span class="n-chip-dot"></span>Hebbal</div>
+        <div class="n-chip"><span class="n-chip-dot"></span>Yelahanka</div>
+      </div>
+    </div>
+  </div>
+  <section class="section" id="about">
+    <div class="container">
+      <div style="max-width:760px;margin:0 auto;text-align:center" class="animate-on-scroll">
+        <div class="pill"><span class="pill-dot"></span>The Problem</div>
+        <h2>Finding a roommate in Bengaluru shouldn't mean scrolling through endless WhatsApp groups.</h2>
+        <p style="margin-top:1rem">No verification. No lifestyle filters. Just spam. Jublet fixes this — it's a roommate-specific platform built around compatibility, mutual interest, and privacy.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:4rem" class="animate-on-scroll delay-1">
+        <div style="text-align:center;padding:2rem;background:white;border-radius:20px;border:1px solid var(--border)">
+          <div style="font-size:2.5rem;margin-bottom:0.75rem">🏘️</div>
+          <h4 style="margin-bottom:0.5rem">Not NoBroker</h4>
+          <p style="font-size:0.9rem">NoBroker is for full apartments with broker fees. We're specifically for finding the right <em>person</em>.</p>
+        </div>
+        <div style="text-align:center;padding:2rem;background:var(--yellow-light);border-radius:20px;border:1px solid rgba(232,185,35,0.3)">
+          <div style="font-size:2.5rem;margin-bottom:0.75rem">🤝</div>
+          <h4 style="margin-bottom:0.5rem">Not Facebook Groups</h4>
+          <p style="font-size:0.9rem">No spam, no unverified strangers. Every user is phone-verified before they can reach out.</p>
+        </div>
+        <div style="text-align:center;padding:2rem;background:white;border-radius:20px;border:1px solid var(--border)">
+          <div style="font-size:2.5rem;margin-bottom:0.75rem">✨</div>
+          <h4 style="margin-bottom:0.5rem">Just Jublet</h4>
+          <p style="font-size:0.9rem">Lifestyle matching, mutual-interest chat, and Bengaluru-specific search. That's it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEEKER vs HOST TWO-PERSONA SECTION -->
+  <section class="section" id="who-its-for" style="background:var(--dark-alt);overflow:hidden;position:relative">
+    <div style="position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 30% 50%, rgba(232,185,35,0.08), transparent 60%)"></div>
+    <div class="container" style="position:relative;z-index:1">
+      <div class="section-header animate-on-scroll">
+        <div class="pill" style="background:rgba(232,185,35,0.12);border-color:rgba(232,185,35,0.25);color:var(--yellow)"><span class="pill-dot"></span>Who It's For</div>
+        <h2 style="color:white">Built for both sides of the search</h2>
+        <p>Whether you're looking for a room or have one to fill — Jublet has a journey for you.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem" class="persona-grid animate-on-scroll">
+
+        <!-- SEEKER Card -->
+        <div class="persona-card" id="seekerCard" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:28px;padding:2.5rem;transition:all 0.4s cubic-bezier(0.16,1,0.3,1);cursor:default">
+          <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem">
+            <div style="width:56px;height:56px;background:var(--yellow);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0">🔍</div>
+            <div>
+              <div style="font-size:0.75rem;font-weight:600;color:var(--yellow);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:2px">I Need a Room</div>
+              <h3 style="color:white;font-size:1.5rem;margin:0">The Seeker</h3>
+            </div>
+          </div>
+          <p style="color:#A0A0A0;margin-bottom:2rem;font-size:0.95rem;line-height:1.7">New to Bengaluru or looking to move? Browse verified roommates and rooms filtered by your area, budget, and lifestyle preferences.</p>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:0.875rem">
+            <li style="display:flex;align-items:center;gap:0.75rem;color:#ccc;font-size:0.9rem">
+              <span style="width:22px;height:22px;background:rgba(232,185,35,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.7rem">✓</span>
+              Browse profiles by neighbourhood &amp; budget
+            </li>
+            <li style="display:flex;align-items:center;gap:0.75rem;color:#ccc;font-size:0.9rem">
+              <span style="width:22px;height:22px;background:rgba(232,185,35,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.7rem">✓</span>
+              See compatibility score before reaching out
+            </li>
+            <li style="display:flex;align-items:center;gap:0.75rem;color:#ccc;font-size:0.9rem">
+              <span style="width:22px;height:22px;background:rgba(232,185,35,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.7rem">✓</span>
+              Express interest — chat opens on mutual match
+            </li>
+            <li style="display:flex;align-items:center;gap:0.75rem;color:#ccc;font-size:0.9rem">
+              <span style="width:22px;height:22px;background:rgba(232,185,35,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.7rem">✓</span>
+              Pause your search anytime to hide from discovery
+            </li>
+          </ul>
+          <div style="margin-top:2rem;padding:1rem 1.25rem;background:rgba(232,185,35,0.08);border:1px solid rgba(232,185,35,0.2);border-radius:12px;color:#A0A0A0;font-size:0.85rem">
+            <strong style="color:var(--yellow)">Typical users:</strong> Working professionals new to Bengaluru, students, people relocating areas
+          </div>
+        </div>
+
+        <!-- HOST Card -->
+        <div class="persona-card" id="hostCard" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:28px;padding:2.5rem;transition:all 0.4s cubic-bezier(0.16,1,0.3,1);cursor:default">
+          <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem">
+            <div style="width:56px;height:56px;background:rgba(52,199,89,0.2);border:1px solid rgba(52,199,89,0.4);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0">🏠</div>
+            <div>
+              <div style="font-size:0.75rem;font-weight:600;color:#34C759;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:2px">I Have a Room</div>
+              <h3 style="color:white;font-size:1.5rem;margin:0">The Host</h3>
+            </div>
+          </div>
+          <p style="color:#A0A0A0;margin-bottom:2rem;font-size:0.95rem;line-height:1.7">Have a spare room in your PG, flat, or shared space? Post your listing and get verified, compatible leads — no broker fees, no spam.</p>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:0.875rem">
+            <li style="display:flex;align-items:center;gap:0.75rem;color:#ccc;font-size:0.9rem">
+              <span style="width:22px;height:22px;background:rgba(52,199,89,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.7rem;color:#34C759">✓</span>
+              Post PG, Flat, Shared Room, or Replacement listing
+            </li>
+            <li style="display:flex;align-items:center;gap:0.75rem;color:#ccc;font-size:0.9rem">
+              <span style="width:22px;height:22px;background:rgba(52,199,89,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.7rem;color:#34C759">✓</span>
+              Only compatible, verified seekers can reach you
+            </li>
+            <li style="display:flex;align-items:center;gap:0.75rem;color:#ccc;font-size:0.9rem">
+              <span style="width:22px;height:22px;background:rgba(52,199,89,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.7rem;color:#34C759">✓</span>
+              Add photos, rent, amenities, and move-in date
+            </li>
+            <li style="display:flex;align-items:center;gap:0.75rem;color:#ccc;font-size:0.9rem">
+              <span style="width:22px;height:22px;background:rgba(52,199,89,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.7rem;color:#34C759">✓</span>
+              Zero broker fees — ever
+            </li>
+          </ul>
+          <div style="margin-top:2rem;padding:1rem 1.25rem;background:rgba(52,199,89,0.05);border:1px solid rgba(52,199,89,0.2);border-radius:12px;color:#A0A0A0;font-size:0.85rem">
+            <strong style="color:#34C759">Typical users:</strong> Flat owners, existing flatmates, PG operators looking for compatible tenants
+          </div>
+        </div>
+
+      </div>
+      <p style="text-align:center;color:#606060;font-size:0.875rem;margin-top:2rem" class="animate-on-scroll delay-1">Both roles use the same app — set your mode in onboarding, switch anytime.</p>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how-it-works" style="background:var(--yellow-light)">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <div class="pill"><span class="pill-dot"></span>The Process</div>
+        <h2>Browse, match, chat, and move in</h2>
+        <p>Four simple steps from download to finding your ideal flatmate — all verified, all in-app.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card animate-on-scroll">
+          <div class="step-num">1</div>
+          <h4>Download & Sign Up</h4>
+          <p>OTP login with your phone number. Your number stays private, always.</p>
+        </div>
+        <div class="step-card animate-on-scroll delay-1">
+          <div class="step-num">2</div>
+          <h4>Build Your Profile</h4>
+          <p>Add lifestyle preferences — sleep schedule, food, pets, smoking, hobbies, budget.</p>
+        </div>
+        <div class="step-card animate-on-scroll delay-2">
+          <div class="step-num">3</div>
+          <h4>Discover People</h4>
+          <p>Browse compatible roommate profiles by neighbourhood and see compatibility scores.</p>
+        </div>
+        <div class="step-card animate-on-scroll delay-3">
+          <div class="step-num">4</div>
+          <h4>Match &amp; Chat</h4>
+          <p>Express interest. When it's mutual, chat opens instantly. No cold DMs, ever.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURE GRID (3 Cards) -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <div class="pill"><span class="pill-dot"></span>Why Jublet</div>
+        <h2>Built around trust &amp; compatibility</h2>
+        <p>Every feature is designed to help you find the right person, not just the nearest available room.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card animate-on-scroll">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </div>
+          <h3 style="font-size:1.3rem;margin-bottom:0.75rem">Lifestyle Compatibility</h3>
+          <p style="font-size:0.95rem">Match on what actually matters — sleep schedule, food preferences, pets, smoking, guests, cleaning habits, and more. See a compatibility score before you reach out.</p>
+          <div class="lifestyle-chips" style="margin-top:1.25rem">
+            <span class="lc lc-green">🥦 Vegetarian</span>
+            <span class="lc lc-blue">🌙 Night Owl</span>
+            <span class="lc lc-purple">🐾 Pet-Friendly</span>
+            <span class="lc lc-yellow">✨ Early Bird</span>
+            <span class="lc lc-red">🚭 Non-Smoker</span>
+          </div>
+        </div>
+        <div class="feature-card animate-on-scroll delay-1">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3 style="font-size:1.3rem;margin-bottom:0.75rem">Phone-Verified Profiles</h3>
+          <p style="font-size:0.95rem">Every account is verified via OTP before they can browse or post. Your phone number is never shown — only your neighbourhood is visible publicly.</p>
+          <div style="margin-top:1.5rem;padding:1rem;background:var(--yellow-light);border-radius:12px;display:flex;align-items:center;gap:0.75rem">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D4A91E" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span style="font-size:0.875rem;color:var(--dark);font-weight:500">Report suspicious listings — team responds within 24h</span>
+          </div>
+        </div>
+        <div class="feature-card animate-on-scroll delay-2">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <h3 style="font-size:1.3rem;margin-bottom:0.75rem">Match-to-Chat Only</h3>
+          <p style="font-size:0.95rem">You cannot message someone unless both sides show interest. This eliminates cold DMs and spam entirely. Chat only opens on a mutual match.</p>
+          <div style="margin-top:1.5rem;display:flex;gap:1rem;align-items:center">
+            <div style="text-align:center;flex:1">
+              <div style="font-size:1.75rem;font-weight:800;color:var(--dark)">0</div>
+              <div style="font-size:0.8rem;color:var(--grey)">Cold DMs</div>
+            </div>
+            <div style="width:1px;height:40px;background:var(--border)"></div>
+            <div style="text-align:center;flex:1">
+              <div style="font-size:1.75rem;font-weight:800;color:var(--dark)">100%</div>
+              <div style="font-size:0.8rem;color:var(--grey)">Mutual Interest</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BIG FEATURE SPLIT SECTIONS -->
+  <section class="section" style="padding-bottom:0">
+    <div class="container">
+
+      <!-- Split 1: Discover People -->
+      <div class="split-section animate-on-scroll">
+        <div class="split-content">
+          <div class="pill"><span class="pill-dot"></span>People-First Discovery</div>
+          <h3>Discover compatible roommates near you</h3>
+          <p>The home feed shows <em>people</em>, not listings. Browse profiles from Koramangala, HSR Layout, Indiranagar, Whitefield, and more — filtered by area, budget, and lifestyle compatibility.</p>
+          <div class="small-features" style="grid-template-columns:1fr;margin-top:1.5rem">
+            <div class="small-feature"><div class="small-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div><div><strong>Area search</strong> — Koramangala, HSR, Indiranagar, Whitefield, Electronic City</div></div>
+            <div class="small-feature"><div class="small-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div><div><strong>"Open Now" badge</strong> — see who's available to move in immediately</div></div>
+            <div class="small-feature"><div class="small-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div><div><strong>Freshness signal</strong> — profiles tagged "Posted today" so you know leads are active</div></div>
+          </div>
+        </div>
+        <div class="split-visual">
+          <div class="phone-wrapper center" style="transform:none;width:260px;height:540px">
+            <div class="phone-screen">
+              <div class="ui-header" style="padding:35px 15px 12px">
+                <span class="ui-header-title" style="font-size:1.1rem">Discover</span>
+                <span style="background:var(--yellow-light);color:var(--yellow-dark);padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:600">HSR Layout</span>
+              </div>
+              <div class="ui-filters">
+                <span class="ui-chip active">All</span>
+                <span class="ui-chip">Seeker</span>
+                <span class="ui-chip">Host</span>
+              </div>
+              <div class="ui-cards" style="height:calc(100% - 145px)">
+                <div class="ui-card">
+                  <div class="avatar-placeholder" style="width:55px;height:55px;flex-shrink:0;border-radius:10px">K</div>
+                  <div class="ui-card-info">
+                    <h4 style="font-size:0.9rem">Kavya N.</h4>
+                    <p style="font-size:0.7rem">Data Analyst · Koramangala</p>
+                    <div class="ui-card-badges">
+                      <span class="ui-badge open" style="font-size:0.6rem">● Open Now</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="ui-card">
+                  <div class="avatar-placeholder" style="width:55px;height:55px;flex-shrink:0;border-radius:10px;background:linear-gradient(135deg,#0EA5E9,#0369A1)">S</div>
+                  <div class="ui-card-info">
+                    <h4 style="font-size:0.9rem">Siddharth R.</h4>
+                    <p style="font-size:0.7rem">Product Mgr · HSR Layout</p>
+                    <div class="ui-card-badges"><span class="ui-badge" style="font-size:0.6rem">Non-Smoker</span></div>
+                  </div>
+                </div>
+                <div class="ui-card">
+                  <div class="avatar-placeholder" style="width:55px;height:55px;flex-shrink:0;border-radius:10px;background:linear-gradient(135deg,#34C759,#1D9142)">M</div>
+                  <div class="ui-card-info">
+                    <h4 style="font-size:0.9rem">Meera P.</h4>
+                    <p style="font-size:0.7rem">Student · Indiranagar</p>
+                    <div class="ui-card-badges">
+                      <span class="ui-badge open" style="font-size:0.6rem">● Open Now</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Split 2: Compatibility (reversed) -->
+      <div class="split-section reverse animate-on-scroll" style="margin-top:80px">
+        <div class="split-content">
+          <div class="pill"><span class="pill-dot"></span>Smart Matching</div>
+          <h3>See compatibility before you ever reach out</h3>
+          <p>Jublet scores your compatibility against each profile across lifestyle factors. You know the fit before you express interest — saving time for both sides.</p>
+          <div class="lifestyle-chips">
+            <span class="lc lc-green">🥦 Food</span>
+            <span class="lc lc-blue">😴 Sleep Schedule</span>
+            <span class="lc lc-purple">🐾 Pets</span>
+            <span class="lc lc-yellow">💰 Budget</span>
+            <span class="lc lc-red">🚭 Smoking</span>
+            <span class="lc lc-blue">🎵 Hobbies</span>
+            <span class="lc lc-green">🧹 Cleanliness</span>
+          </div>
+        </div>
+        <div class="split-visual">
+          <div class="phone-wrapper center" style="transform:none;width:260px;height:540px">
+            <div class="phone-screen">
+              <div class="ui-match-bg" style="padding:30px 20px">
+                <div style="font-size:1.1rem;font-weight:700;color:var(--yellow);margin-bottom:20px">Priya's Profile</div>
+                <div class="avatar-placeholder avatar-round" style="width:80px;height:80px;margin:0 auto 15px;border:4px solid var(--yellow)">P</div>
+                <div style="font-size:1rem;font-weight:700;color:white;margin-bottom:4px">Priya M.</div>
+                <div style="font-size:0.8rem;color:#A0A0A0;margin-bottom:25px">Designer · Koramangala</div>
+                <div style="width:100%;background:rgba(255,255,255,0.05);border-radius:16px;padding:15px">
+                  <div class="match-bar-container" style="margin-bottom:12px">
+                    <div class="match-bar-label"><span style="color:#ccc;font-size:0.8rem">Overall Match</span><span style="color:#34C759;font-weight:700">87%</span></div>
+                    <div class="match-bar-track"><div class="match-bar-fill" style="width:87%"></div></div>
+                  </div>
+                  <div class="match-bar-container" style="margin-bottom:12px">
+                    <div class="match-bar-label"><span style="color:#ccc;font-size:0.8rem">Food</span><span style="color:#34C759">Match</span></div>
+                    <div class="match-bar-track"><div class="match-bar-fill" style="width:100%"></div></div>
+                  </div>
+                  <div class="match-bar-container" style="margin-bottom:12px">
+                    <div class="match-bar-label"><span style="color:#ccc;font-size:0.8rem">Budget</span><span style="color:#34C759">Match</span></div>
+                    <div class="match-bar-track"><div class="match-bar-fill" style="width:85%"></div></div>
+                  </div>
+                  <div class="match-bar-container">
+                    <div class="match-bar-label"><span style="color:#ccc;font-size:0.8rem">Schedule</span><span style="color:#E8B923">Partial</span></div>
+                    <div class="match-bar-track"><div class="match-bar-fill" style="width:65%;background:linear-gradient(90deg,#E8B923,#C99B0A)"></div></div>
+                  </div>
+                </div>
+                <div class="ui-btn-chat" style="margin-top:20px;width:100%;border-radius:12px;padding:14px;text-align:center;font-weight:700">💛 Express Interest</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Split 3: Safety -->
+      <div class="split-section animate-on-scroll" style="margin-top:80px;margin-bottom:0">
+        <div class="split-content">
+          <div class="pill"><span class="pill-dot"></span>Privacy & Safety</div>
+          <h3>Stay safe &amp; verified, always</h3>
+          <p>Your phone number is never shared. Listings are created by verified users. You can report issues and our team responds within 24 hours. After matching, use the References feature to vouch for good flatmates.</p>
+          <div class="small-features" style="grid-template-columns:1fr;margin-top:1.5rem">
+            <div class="small-feature"><div class="small-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div><div><strong>OTP phone verification</strong> — required before any browsing</div></div>
+            <div class="small-feature"><div class="small-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div><div><strong>Phone never shown publicly</strong> — only neighbourhood is visible</div></div>
+            <div class="small-feature"><div class="small-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div><div><strong>References after matching</strong> — community-powered reputation</div></div>
+            <div class="small-feature"><div class="small-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div><div><strong>Pause search</strong> — hide your profile from discovery anytime</div></div>
+          </div>
+        </div>
+        <div class="split-visual">
+          <div style="background:white;border-radius:24px;padding:2rem;box-shadow:var(--shadow-md);border:1px solid var(--border);max-width:280px">
+            <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)">
+              <div style="width:48px;height:48px;background:var(--yellow-light);border-radius:12px;display:flex;align-items:center;justify-content:center">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4A91E" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div><div style="font-weight:700">Phone Verified</div><div style="font-size:0.8rem;color:var(--success)">✔ Identity confirmed</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)">
+              <div style="width:48px;height:48px;background:#E6FAF0;border-radius:12px;display:flex;align-items:center;justify-content:center">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E7A3A" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <div><div style="font-weight:700">Match-to-Chat</div><div style="font-size:0.8rem;color:var(--grey)">No cold messages</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.75rem">
+              <div style="width:48px;height:48px;background:#EBF3FE;border-radius:12px;display:flex;align-items:center;justify-content:center">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D6DDE" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+              </div>
+              <div><div style="font-weight:700">Privacy-First</div><div style="font-size:0.8rem;color:var(--grey)">Your number is never shown</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- LISTING TYPES -->
+  <section class="section" style="background:var(--dark);padding-top:100px">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <div class="pill" style="background:rgba(232,185,35,0.15);border-color:rgba(232,185,35,0.3);color:var(--yellow)"><span class="pill-dot"></span>Listing Types</div>
+        <h2 style="color:white">For seekers &amp; hosts alike</h2>
+        <p>Whether you need a room or have one to offer, Jublet has you covered with four listing types.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem" class="animate-on-scroll delay-1">
+        <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:2rem;transition:all 0.3s" onmouseover="this.style.background='rgba(88,86,214,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+          <span class="prop-badge prop-pg" style="margin-bottom:1rem;display:inline-flex">PG</span>
+          <h4 style="color:white;margin-bottom:0.5rem">Paying Guest</h4>
+          <p style="color:#A0A0A0;font-size:0.9rem">Fully furnished rooms with amenities in verified PG properties across Bengaluru.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:2rem;transition:all 0.3s" onmouseover="this.style.background='rgba(0,122,255,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+          <span class="prop-badge prop-flat" style="margin-bottom:1rem;display:inline-flex">Flat</span>
+          <h4 style="color:white;margin-bottom:0.5rem">Shared Flat</h4>
+          <p style="color:#A0A0A0;font-size:0.9rem">Split rent on a full apartment with compatible flatmates, Bengaluru-wide.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:2rem;transition:all 0.3s" onmouseover="this.style.background='rgba(52,199,89,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+          <span class="prop-badge prop-shared" style="margin-bottom:1rem;display:inline-flex">Shared</span>
+          <h4 style="color:white;margin-bottom:0.5rem">Shared Room</h4>
+          <p style="color:#A0A0A0;font-size:0.9rem">Budget-friendly shared rooms matched by compatibility score, not random luck.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:2rem;transition:all 0.3s" onmouseover="this.style.background='rgba(255,149,0,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+          <span class="prop-badge prop-replace" style="margin-bottom:1rem;display:inline-flex">Replacement</span>
+          <h4 style="color:white;margin-bottom:0.5rem">Replacement Roommate</h4>
+          <p style="color:#A0A0A0;font-size:0.9rem">Someone moving out? Find a verified replacement for your existing flat quickly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SMALL FEATURES GRID -->
+  <section class="section" id="all-features">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <div class="pill"><span class="pill-dot"></span>Everything You Need</div>
+        <h2>Packed with features that matter</h2>
+      </div>
+      <div class="small-features animate-on-scroll">
+        <div class="small-feature">
+          <div class="small-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+          <div><strong>Rich Profiles</strong><br/><span style="font-size:0.875rem;color:var(--grey)">Photo, profession, lifestyle tags, and vacancy status</span></div>
+        </div>
+        <div class="small-feature">
+          <div class="small-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+          <div><strong>Post Listings</strong><br/><span style="font-size:0.875rem;color:var(--grey)">Add photos, rent, amenities, and move-in date</span></div>
+        </div>
+        <div class="small-feature">
+          <div class="small-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+          <div><strong>Push Notifications</strong><br/><span style="font-size:0.875rem;color:var(--grey)">Instant alerts for matches, messages, and interests</span></div>
+        </div>
+        <div class="small-feature">
+          <div class="small-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+          <div><strong>Area &amp; Budget Filters</strong><br/><span style="font-size:0.875rem;color:var(--grey)">Narrow by neighbourhood and rent range</span></div>
+        </div>
+        <div class="small-feature">
+          <div class="small-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div><strong>Real-time Chat</strong><br/><span style="font-size:0.875rem;color:var(--grey)">GIFs, read receipts, Socket.io powered</span></div>
+        </div>
+        <div class="small-feature">
+          <div class="small-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <div><strong>References</strong><br/><span style="font-size:0.875rem;color:var(--grey)">Vouch for good flatmates after matching</span></div>
+        </div>
+        <div class="small-feature">
+          <div class="small-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg></div>
+          <div><strong>Pause Search</strong><br/><span style="font-size:0.875rem;color:var(--grey)">Hide your profile from discovery anytime</span></div>
+        </div>
+        <div class="small-feature">
+          <div class="small-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></div>
+          <div><strong>Report &amp; Block</strong><br/><span style="font-size:0.875rem;color:var(--grey)">Moderated within 24 hours, always</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD SECTION -->
+  <section class="download-section" id="download">
+    <div class="container animate-on-scroll">
+      <div class="pill" style="background:rgba(232,185,35,0.15);border-color:rgba(232,185,35,0.3);color:var(--yellow);margin-bottom:1.5rem"><span class="pill-dot"></span>Free Download</div>
+      <h2>Ready to find your perfect flatmate?</h2>
+      <p>Join Jublet today — free to download, no broker fees, Bengaluru-only for now.</p>
+      <div class="store-badges">
+        <a href="https://play.google.com/store/apps/details?id=com.jublet.app" target="_blank" class="app-badge">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26"><path d="M3.18 23.76c.3.17.65.2.98.1l13.92-7.96-2.98-2.98-11.92 10.84zm16.62-9.52L16.86 12l2.94-2.24L22.5 12l-2.7 2.24zM2.06 1.24C1.72 1.5 1.5 1.92 1.5 2.44v19.12c0 .52.22.94.56 1.2l.12.1 10.7-10.7v-.24L2.18 1.14l-.12.1zm12.02 9.54L3.18.24C2.86.14 2.5.17 2.2.34l10.7 10.7 1.18-1.28.01.02z"/></svg>
+          <span><span class="sub">GET IT ON</span><span class="main">Google Play</span></span>
+        </a>
+        <a href="#download" class="app-badge">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98l-.09.06c-.22.14-2.16 1.26-2.14 3.76.03 2.99 2.62 3.99 2.65 4l-.06.17c-.32.94-.52 1.45-.7 2.12zm-5.19-17.5c-.72.88-1.9 1.56-3.03 1.47-.15-1.15.42-2.35 1.1-3.1C12.32.44 13.55-.22 14.56-.09c.13 1.18-.34 2.35-1.04 3.09z"/></svg>
+          <span><span class="sub">Download on the</span><span class="main">App Store</span></span>
+        </a>
+      </div>
+      <p style="margin-top:2rem;font-size:0.85rem;color:#606060">Available for Android. iOS coming soon · For users 18+ · India only</p>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section" id="testimonials">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <div class="pill"><span class="pill-dot"></span>Real Stories</div>
+        <h2>What our users say</h2>
+        <p>From Koramangala to Whitefield, real people finding real flatmates.</p>
+      </div>
+      <div class="testimonials-grid animate-on-scroll">
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"Found my flatmate in 3 days! The lifestyle compatibility feature is what sold me — we matched on every single thing."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">R</div>
+            <div><div class="author-name">Rohan V.</div><div class="author-loc">Software Engineer · HSR Layout</div></div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"Finally an app that doesn't let random strangers message you. The mutual match system is genuinely clever and safe."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar" style="background:linear-gradient(135deg,#7C3AED,#5B21B6);color:white">A</div>
+            <div><div class="author-name">Ananya S.</div><div class="author-loc">MBA Student · Koramangala</div></div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★☆</div>
+          <p class="testimonial-text">"I had an empty room and filled it in a week with someone I actually get along with. No broker involved, no fees."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar" style="background:linear-gradient(135deg,#0EA5E9,#0369A1);color:white">K</div>
+            <div><div class="author-name">Kiran T.</div><div class="author-loc">Product Manager · Indiranagar</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq" style="background:var(--yellow-light)">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <div class="pill"><span class="pill-dot"></span>FAQ</div>
+        <h2>Common questions</h2>
+      </div>
+      <div class="faq-list animate-on-scroll">
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFAQ(this)">
+            How is Jublet different from NoBroker?
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-answer">NoBroker is a full rental marketplace for entire apartments with broker-fee focus. Jublet is roommate-specific — we match you with compatible people to share accommodation, based on lifestyle, not just rent. No broker fees, ever.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFAQ(this)">
+            Is Jublet free to use?
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-answer">Yes, Jublet is completely free to download and use. There are no broker fees, no listing fees, and no subscription charges. We may add optional premium features in the future.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFAQ(this)">
+            Why can I only chat after a mutual match?
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-answer">This is core to how Jublet works. The match-to-chat model ensures that both people are genuinely interested before any conversation starts, eliminating cold messages, spam, and harassment entirely.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFAQ(this)">
+            Is my phone number shared with others?
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-answer">Never. Your phone number is used only for OTP verification. It is never shown to other users. Only your neighbourhood (e.g., Koramangala) is visible publicly.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFAQ(this)">
+            What areas does Jublet cover?
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-answer">Jublet is currently Bengaluru-only. We cover all major areas including Koramangala, HSR Layout, Indiranagar, Whitefield, Electronic City, BTM Layout, Jayanagar, and more. We plan to expand to other Indian cities in the future.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFAQ(this)">
+            What are "References" on Jublet?
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-answer">After you match and connect with someone, you can leave a Reference for them — a simple "would recommend" or "would not recommend" signal. This builds trust in the community over time. It's not star ratings; it's a genuine community-powered reputation system.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFAQ(this)">
+            How do I report a suspicious profile?
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-answer">Tap the three-dot menu on any profile or listing and select "Report." Our moderation team reviews all reports and responds within 24 hours. We take safety very seriously.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-col">
+          <a href="#" class="logo" style="color:white;margin-bottom:1rem;display:flex">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" style="margin-right:0.5rem"><rect width="32" height="32" rx="10" fill="#E8B923"/><text x="50%" y="55%" font-size="18" font-weight="800" fill="#1E1E1E" text-anchor="middle" dominant-baseline="middle" font-family="Inter,sans-serif">J</text></svg>
+            Jublet
+          </a>
+          <p style="color:#A0A0A0;font-size:0.9rem;margin-top:1rem;line-height:1.7">India's roommate compatibility platform. Find compatible flatmates in Bengaluru based on lifestyle, budget, and area.</p>
+          <p style="color:#A0A0A0;font-size:0.875rem;margin-top:1rem">📧 support@jublet.in<br/>📞 +91 80 4567 8901</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul class="footer-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#how-it-works">How it Works</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="https://play.google.com/store/apps/details?id=com.jublet.app" target="_blank">Download App</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul class="footer-links">
+            <li><a href="https://jublet.com/privacy-policy" target="_blank">Privacy Policy</a></li>
+            <li><a href="#" >Terms of Service</a></li>
+            <li><a href="#">Account Deletion</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2024 Jublet. All rights reserved. Bengaluru, India. 18+ only.</span>
+        <span>Made with 💛 for Bengaluru</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to top button -->
+  <button class="back-to-top" id="backToTop" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <!-- Floating Download CTA (shown after scrolling past hero) -->
+  <div class="floating-cta" id="floatingCta">
+    <a href="https://play.google.com/store/apps/details?id=com.jublet.app" target="_blank" rel="noopener noreferrer" id="floatingCtaLink">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.18 23.76c.3.17.65.2.98.1l13.92-7.96-2.98-2.98-11.92 10.84zm16.62-9.52L16.86 12l2.94-2.24L22.5 12l-2.7 2.24zM2.06 1.24C1.72 1.5 1.5 1.92 1.5 2.44v19.12c0 .52.22.94.56 1.2l.12.1 10.7-10.7v-.24L2.18 1.14l-.12.1zm12.02 9.54L3.18.24C2.86.14 2.5.17 2.2.34l10.7 10.7 1.18-1.28.01.02z"/></svg>
+      Download Free
+    </a>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
